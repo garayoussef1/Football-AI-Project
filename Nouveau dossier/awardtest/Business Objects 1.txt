@@ -1,0 +1,12 @@
+Business Objects par modèle
+1. Modèle de prédiction de la valeur marchande (current_value) — Régression
+BO principaux :
+
+Joueur : pour les données statiques (poste, équipe, âge).
+
+Performance : statistiques comme buts, passes, blessures, minutes jouées qui influencent la valeur.
+
+Valeur : historique des valeurs passées pour comprendre la tendance.
+
+But métier :
+Estimer la valeur financière actuelle d’un joueur pour aider clubs et agents à la négociation de transferts.

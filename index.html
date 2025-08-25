@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Player Predictor</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --accent: #10b981;
+            --accent-alt: #8b5cf6;
+            --light: #f3f4f6;
+            --dark: #111827;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%231e3a8a' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            color: var(--dark);
+            opacity: 0.8;
+        }
+
+        .main-content {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-top: 5px solid var(--primary);
+        }
+
+        .model-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .model-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 0.8rem;
+            box-shadow: var(--shadow);
+            width: 30%;
+            min-width: 250px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .model-option:hover {
+            transform: translateY(-5px);
+        }
+
+        .model-option.selected {
+            border-color: var(--accent);
+            background-color: rgba(16, 185, 129, 0.05);
+        }
+
+        .model-option.selected.award {
+            border-color: var(--accent-alt);
+            background-color: rgba(139, 92, 246, 0.05);
+        }
+
+        .model-option.selected.position {
+            border-color: var(--primary);
+            background-color: rgba(30, 58, 138, 0.05);
+        }
+
+        .model-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .model-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .model-description {
+            font-size: 0.9rem;
+            color: #64748b;
+            text-align: center;
+        }
+
+        .upload-section {
+            text-align: center;
+            padding: 3rem 0;
+            background-image: linear-gradient(rgba(255,255,255,0.9), rgba(255,255,255,0.9)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%231e3a8a' fill-opacity='0.1'%3E%3Cpath d='M0 0h80v80H0V0zm20 20v40h40V20H20zm20 35a15 15 0 1 1 0-30 15 15 0 0 1 0 30z' fill-opacity='0.1'/%3E%3C/g%3E%3C/svg%3E");
+            border-radius: 0.5rem;
+            border: 2px dashed rgba(30, 58, 138, 0.3);
+            position: relative;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .upload-section.active {
+            display: block;
+        }
+
+        .upload-section.drag-over {
+            border-color: var(--accent);
+            background-color: rgba(16, 185, 129, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .file-input {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 1;
+        }
+
+        /* Make sure file input only covers CSV upload area, not manual form */
+        #valueCsvUpload, #awardCsvUpload, #positionCsvUpload {
+            position: relative;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-hint {
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-block;
+            margin-top: 1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .btn:hover {
+            background-color: #1e40af;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-accent {
+            background-color: var(--accent);
+        }
+
+        .btn-accent:hover {
+            background-color: #059669;
+        }
+
+        .btn-accent-alt {
+            background-color: var(--accent-alt);
+        }
+
+        .btn-accent-alt:hover {
+            background-color: #7c3aed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto;
+            border: 4px solid rgba(0,0,0,0.1);
+            border-radius: 50%;
+            border-left-color: var(--accent);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .football-field {
+            width: 100%;
+            height: 150px;
+            background-color: #10b981;
+            border-radius: 0.5rem;
+            margin: 2rem 0;
+            position: relative;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .field-line {
+            position: absolute;
+            background-color: rgba(255,255,255,0.7);
+        }
+
+        .center-line {
+            width: 2px;
+            height: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .center-circle {
+            width: 50px;
+            height: 50px;
+            border: 2px solid rgba(255,255,255,0.7);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .goal-area {
+            width: 15%;  
+            height: 40%;
+            border: 2px solid rgba(255,255,255,0.7);
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .goal-left {
+            left: 0;
+            border-left: none;
+        }
+
+        .goal-right {
+            right: 0;
+            border-right: none;
+        }
+
+        .result-card {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            margin-top: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 0.5rem;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .result-card.award::before {
+            background: linear-gradient(90deg, var(--primary), var(--accent-alt));
+        }
+
+        .result-card.position::before {
+            background: linear-gradient(90deg, var(--primary), var(--primary));
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .value-display {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin: 1rem 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .award-display {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--accent-alt);
+            margin: 1rem 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .position-display {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 1rem 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .input-method-selector {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-method-option {
+            padding: 1rem 2rem;
+            border: 2px solid var(--primary);
+            border-radius: 0.5rem;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .input-method-option:hover {
+            background: rgba(30, 58, 138, 0.1);
+        }
+
+        .input-method-option.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .manual-form {
+            display: none;
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-top: 1rem;
+        }
+
+        .manual-form.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-field label {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-field input {
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-field input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-submit {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .form-submit:hover {
+            background: #1e40af;
+            transform: translateY(-2px);
+        }
+
+        .selected-file {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        .player-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 2rem;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        /* Tooltip styles */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            margin-left: 0.5rem;
+        }
+
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 240px;
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.8rem;
+        }
+
+        .tooltip .tooltip-text::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: var(--dark) transparent transparent transparent;
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .main-content {
+                padding: 1.5rem;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+            
+            .value-display, .award-display {
+                font-size: 2.5rem;
+            }
+
+            .model-option {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Football Player Predictor</div>
+            <div class="tagline">Predict player values and awards with our AI models</div>
+        </header>
+
+        <div class="main-content">
+            <!-- Model Selection Section -->
+            <div class="model-selector" id="modelSelector">
+                <div class="model-option" id="valueModel">
+                    <div class="model-icon">💰</div>
+                    <h3 class="model-title">Current Value Predictor</h3>
+                    <p class="model-description">Predict a player's market value based on performance data</p>
+                </div>
+                <div class="model-option" id="awardModel">
+                    <div class="model-icon">🏆</div>
+                    <h3 class="model-title">Award Predictor</h3>
+                    <p class="model-description">Predict if a player will win awards based on their stats</p>
+                </div>
+                <div class="model-option" id="positionModel">
+                    <div class="model-icon">⚽</div>
+                    <h3 class="model-title">Position Classifier</h3>
+                    <p class="model-description">Classify player position: Attack, Defense, Midfield, Goalkeeper</p>
+                </div>
+            </div>
+
+            <!-- Value Model Upload Section -->
+            <div class="upload-section" id="valueUploadSection">
+                <!-- Input Method Selector -->
+                <div class="input-method-selector">
+                    <div class="input-method-option active" id="valueCsvOption">
+                        📊 Upload CSV
+                    </div>
+                    <div class="input-method-option" id="valueManualOption">
+                        ✏️ Manual Input
+                    </div>
+                </div>
+
+                <!-- CSV Upload -->
+                <div id="valueCsvUpload" style="position: relative;">
+                    <div class="upload-icon">📊</div>
+                    <h2 class="upload-text">Upload Player Data for Value Prediction</h2>
+                    <p class="upload-hint">Drag & drop your CSV file or click to browse</p>
+                    <div style="position: relative; display: inline-block;">
+                        <input type="file" id="valueFileInput" class="file-input" accept=".csv">
+                        <button id="valueUploadBtn" class="btn">Select File</button>
+                    </div>
+                    <div class="selected-file" id="valueSelectedFile"></div>
+                    <div class="tooltip">
+                        <span>ℹ️</span>
+                        <span class="tooltip-text">CSV should include: highest_value, minutes played, appearance, award, assists, games_injured, goals, days_injured, goals_per_game, assists_per_minute, injury_ratio, awards_per_game, value_progression</span>
+                    </div>
+                </div>
+
+                <!-- Manual Form -->
+                <div class="manual-form" id="valueManualForm">
+                    <h2>Enter Player Data Manually</h2>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="value_highest_value">Highest Value (€)</label>
+                            <input type="number" id="value_highest_value" step="0.01" placeholder="60000000">
+                        </div>
+                        <div class="form-field">
+                            <label for="value_minutes_played">Minutes Played</label>
+                            <input type="number" id="value_minutes_played" step="1" placeholder="2850">
+                        </div>
+                        <div class="form-field">
+                            <label for="value_appearance">Appearances</label>
+                            <input type="number" id="value_appearance" step="1" placeholder="32">
+                        </div>
+                        <div class="form-field">
+                            <label for="value_award">Awards</label>
+                            <input type="number" id="value_award" step="1" placeholder="2">
+                        </div>
+                        <div class="form-field">
+                            <label for="value_assists">Assists</label>
+                            <input type="number" id="value_assists" step="1" placeholder="8">
+                        </div>
+                        <div class="form-field">
+                            <label for="value_games_injured">Games Injured</label>
+                            <input type="number" id="value_games_injured" step="1" placeholder="2">
+                        </div>
+                        <div class="form-field">
+                            <label for="value_goals">Goals</label>
+                            <input type="number" id="value_goals" step="1" placeholder="25">
+                        </div>
+                        <div class="form-field">
+                            <label for="value_days_injured">Days Injured</label>
+                            <input type="number" id="value_days_injured" step="1" placeholder="45">
+                        </div>
+                        <div class="form-field">
+                            <label for="value_goals_per_game">Goals per Game</label>
+                            <input type="number" id="value_goals_per_game" step="0.01" placeholder="0.78">
+                        </div>
+                        <div class="form-field">
+                            <label for="value_assists_per_minute">Assists per Minute</label>
+                            <input type="number" id="value_assists_per_minute" step="0.0001" placeholder="0.0028">
+                        </div>
+                        <div class="form-field">
+                            <label for="value_injury_ratio">Injury Ratio</label>
+                            <input type="number" id="value_injury_ratio" step="0.01" placeholder="0.059">
+                        </div>
+                        <div class="form-field">
+                            <label for="value_awards_per_game">Awards per Game</label>
+                            <input type="number" id="value_awards_per_game" step="0.01" placeholder="0.063">
+                        </div>
+                        <div class="form-field">
+                            <label for="value_value_progression">Value Progression</label>
+                            <input type="number" id="value_value_progression" step="0.01" placeholder="0.83">
+                        </div>
+                    </div>
+                    <button class="form-submit" id="valueFormSubmit">Predict Value</button>
+                </div>
+            </div>
+
+            <!-- Award Model Upload Section -->
+            <div class="upload-section" id="awardUploadSection">
+                <!-- Input Method Selector -->
+                <div class="input-method-selector">
+                    <div class="input-method-option active" id="awardCsvOption">
+                        📊 Upload CSV
+                    </div>
+                    <div class="input-method-option" id="awardManualOption">
+                        ✏️ Manual Input
+                    </div>
+                </div>
+
+                <!-- CSV Upload -->
+                <div id="awardCsvUpload" style="position: relative;">
+                    <div class="upload-icon">📊</div>
+                    <h2 class="upload-text">Upload Player Data for Award Prediction</h2>
+                    <p class="upload-hint">Drag & drop your CSV file or click to browse</p>
+                    <div style="position: relative; display: inline-block;">
+                        <input type="file" id="awardFileInput" class="file-input" accept=".csv">
+                        <button id="awardUploadBtn" class="btn">Select File</button>
+                    </div>
+                    <div class="selected-file" id="awardSelectedFile"></div>
+                    <div class="tooltip">
+                        <span>ℹ️</span>
+                        <span class="tooltip-text">CSV should include: height, age, appearance, goals, assists, yellow cards, second yellow cards, red cards, goals conceded, clean sheets, minutes played, days_injured, games_injured, current_value, highest_value, position_encoded, winger, position</span>
+                    </div>
+                </div>
+
+                <!-- Manual Form -->
+                <div class="manual-form" id="awardManualForm">
+                    <h2>Enter Player Data Manually</h2>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="award_height">Height (cm)</label>
+                            <input type="number" id="award_height" step="0.1" placeholder="185">
+                        </div>
+                        <div class="form-field">
+                            <label for="award_age">Age</label>
+                            <input type="number" id="award_age" step="1" placeholder="25">
+                        </div>
+                        <div class="form-field">
+                            <label for="award_appearance">Appearances</label>
+                            <input type="number" id="award_appearance" step="1" placeholder="32">
+                        </div>
+                        <div class="form-field">
+                            <label for="award_goals">Goals</label>
+                            <input type="number" id="award_goals" step="1" placeholder="25">
+                        </div>
+                        <div class="form-field">
+                            <label for="award_assists">Assists</label>
+                            <input type="number" id="award_assists" step="1" placeholder="8">
+                        </div>
+                        <div class="form-field">
+                            <label for="award_yellow_cards">Yellow Cards</label>
+                            <input type="number" id="award_yellow_cards" step="1" placeholder="3">
+                        </div>
+                        <div class="form-field">
+                            <label for="award_second_yellow_cards">Second Yellow Cards</label>
+                            <input type="number" id="award_second_yellow_cards" step="1" placeholder="0">
+                        </div>
+                        <div class="form-field">
+                            <label for="award_red_cards">Red Cards</label>
+                            <input type="number" id="award_red_cards" step="1" placeholder="0">
+                        </div>
+                        <div class="form-field">
+                            <label for="award_goals_conceded">Goals Conceded</label>
+                            <input type="number" id="award_goals_conceded" step="1" placeholder="0">
+                        </div>
+                        <div class="form-field">
+                            <label for="award_clean_sheets">Clean Sheets</label>
+                            <input type="number" id="award_clean_sheets" step="1" placeholder="0">
+                        </div>
+                        <div class="form-field">
+                            <label for="award_minutes_played">Minutes Played</label>
+                            <input type="number" id="award_minutes_played" step="1" placeholder="2850">
+                        </div>
+                        <div class="form-field">
+                            <label for="award_days_injured">Days Injured</label>
+                            <input type="number" id="award_days_injured" step="1" placeholder="45">
+                        </div>
+                        <div class="form-field">
+                            <label for="award_games_injured">Games Injured</label>
+                            <input type="number" id="award_games_injured" step="1" placeholder="2">
+                        </div>
+                        <div class="form-field">
+                            <label for="award_current_value">Current Value (€)</label>
+                            <input type="number" id="award_current_value" step="0.01" placeholder="50000000">
+                        </div>
+                        <div class="form-field">
+                            <label for="award_highest_value">Highest Value (€)</label>
+                            <input type="number" id="award_highest_value" step="0.01" placeholder="60000000">
+                        </div>
+                        <div class="form-field">
+                            <label for="award_position_encoded">Position Encoded</label>
+                            <input type="number" id="award_position_encoded" step="1" placeholder="1">
+                        </div>
+                        <div class="form-field">
+                            <label for="award_winger">Winger (0 or 1)</label>
+                            <input type="number" id="award_winger" step="1" min="0" max="1" placeholder="0">
+                        </div>
+                        <div class="form-field">
+                            <label for="award_position">Position</label>
+                            <input type="number" id="award_position" step="1" placeholder="1">
+                        </div>
+                    </div>
+                    <button class="form-submit" id="awardFormSubmit">Predict Award</button>
+                </div>
+            </div>
+
+            <!-- Position Model Upload Section -->
+            <div class="upload-section" id="positionUploadSection">
+                <!-- Input Method Selector -->
+                <div class="input-method-selector">
+                    <div class="input-method-option active" id="positionCsvOption">
+                        📊 Upload CSV
+                    </div>
+                    <div class="input-method-option" id="positionManualOption">
+                        ✏️ Manual Input
+                    </div>
+                </div>
+
+                <!-- CSV Upload -->
+                <div id="positionCsvUpload" style="position: relative;">
+                    <div class="upload-icon">📊</div>
+                    <h2 class="upload-text">Upload Player Data for Position Classification</h2>
+                    <p class="upload-hint">Drag & drop your CSV file or click to browse</p>
+                    <div style="position: relative; display: inline-block;">
+                        <input type="file" id="positionFileInput" class="file-input" accept=".csv">
+                        <button id="positionUploadBtn" class="btn">Select File</button>
+                    </div>
+                    <div class="selected-file" id="positionSelectedFile"></div>
+                    <div class="tooltip">
+                        <span>ℹ️</span>
+                        <span class="tooltip-text">CSV should include: goals, assists, winger, goals conceded, clean sheets, minutes played, appearance, yellow cards, red cards, second yellow cards, games_injured, current_value, highest_value</span>
+                    </div>
+                </div>
+
+                <!-- Manual Form -->
+                <div class="manual-form" id="positionManualForm">
+                    <h2>Enter Player Data Manually</h2>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="position_goals">Goals</label>
+                            <input type="number" id="position_goals" step="1" placeholder="25">
+                        </div>
+                        <div class="form-field">
+                            <label for="position_assists">Assists</label>
+                            <input type="number" id="position_assists" step="1" placeholder="8">
+                        </div>
+                        <div class="form-field">
+                            <label for="position_winger">Winger (0 or 1)</label>
+                            <input type="number" id="position_winger" step="1" min="0" max="1" placeholder="0">
+                        </div>
+                        <div class="form-field">
+                            <label for="position_goals_conceded">Goals Conceded</label>
+                            <input type="number" id="position_goals_conceded" step="1" placeholder="0">
+                        </div>
+                        <div class="form-field">
+                            <label for="position_clean_sheets">Clean Sheets</label>
+                            <input type="number" id="position_clean_sheets" step="1" placeholder="0">
+                        </div>
+                        <div class="form-field">
+                            <label for="position_minutes_played">Minutes Played</label>
+                            <input type="number" id="position_minutes_played" step="1" placeholder="2850">
+                        </div>
+                        <div class="form-field">
+                            <label for="position_appearance">Appearances</label>
+                            <input type="number" id="position_appearance" step="1" placeholder="32">
+                        </div>
+                        <div class="form-field">
+                            <label for="position_yellow_cards">Yellow Cards</label>
+                            <input type="number" id="position_yellow_cards" step="1" placeholder="3">
+                        </div>
+                        <div class="form-field">
+                            <label for="position_red_cards">Red Cards</label>
+                            <input type="number" id="position_red_cards" step="1" placeholder="0">
+                        </div>
+                        <div class="form-field">
+                            <label for="position_second_yellow_cards">Second Yellow Cards</label>
+                            <input type="number" id="position_second_yellow_cards" step="1" placeholder="0">
+                        </div>
+                        <div class="form-field">
+                            <label for="position_games_injured">Games Injured</label>
+                            <input type="number" id="position_games_injured" step="1" placeholder="2">
+                        </div>
+                        <div class="form-field">
+                            <label for="position_current_value">Current Value (€)</label>
+                            <input type="number" id="position_current_value" step="0.01" placeholder="50000000">
+                        </div>
+                        <div class="form-field">
+                            <label for="position_highest_value">Highest Value (€)</label>
+                            <input type="number" id="position_highest_value" step="0.01" placeholder="60000000">
+                        </div>
+                    </div>
+                    <button class="form-submit" id="positionFormSubmit">Classify Position</button>
+                </div>
+            </div>
+
+            <!-- Loading Section -->
+            <div class="loading" id="loadingSection">
+                <div class="spinner"></div>
+                <p id="loadingText">Analyzing player data...</p>
+            </div>
+
+            <!-- Value Results Section -->
+            <div class="results-section" id="valueResultsSection">
+                <div class="football-field">
+                    <div class="field-line center-line"></div>
+                    <div class="center-circle"></div>
+                    <div class="goal-area goal-left"></div>
+                    <div class="goal-area goal-right"></div>
+                </div>
+                
+                <div class="result-card">
+                    <div class="player-icon">⚽</div>
+                    <h3 class="result-title">Predicted Player Value</h3>
+                    <div class="value-display" id="valueDisplay">€0</div>
+                    <button id="valueResetBtn" class="btn btn-accent">Analyze Another Player</button>
+                </div>
+            </div>
+
+            <!-- Award Results Section -->
+            <div class="results-section" id="awardResultsSection">
+                <div class="football-field">
+                    <div class="field-line center-line"></div>
+                    <div class="center-circle"></div>
+                    <div class="goal-area goal-left"></div>
+                    <div class="goal-area goal-right"></div>
+                </div>
+                
+                <div class="result-card award">
+                    <div class="player-icon">🏆</div>
+                    <h3 class="result-title">Award Prediction</h3>
+                    <div class="award-display" id="awardDisplay">Class 0</div>
+                    <p id="awardExplanation">This player is not likely to win an award.</p>
+                    <button id="awardResetBtn" class="btn btn-accent-alt">Analyze Another Player</button>
+                </div>
+            </div>
+
+            <!-- Position Results Section -->
+            <div class="results-section" id="positionResultsSection">
+                <div class="football-field">
+                    <div class="field-line center-line"></div>
+                    <div class="center-circle"></div>
+                    <div class="goal-area goal-left"></div>
+                    <div class="goal-area goal-right"></div>
+                </div>
+                
+                <div class="result-card position">
+                    <div class="player-icon">⚽</div>
+                    <h3 class="result-title">Position Classification</h3>
+                    <div class="position-display" id="positionDisplay">Unknown</div>
+                    <p id="positionExplanation">Player position classification result.</p>
+                    <button id="positionResetBtn" class="btn btn-accent">Analyze Another Player</button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>© 2025 Football Player Predictor | Powered by Machine Learning</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Model selection elements
+            const modelSelector = document.getElementById('modelSelector');
+            const valueModel = document.getElementById('valueModel');
+            const awardModel = document.getElementById('awardModel');
+            const positionModel = document.getElementById('positionModel');
+            
+            // Value Model elements
+            const valueUploadSection = document.getElementById('valueUploadSection');
+            const valueFileInput = document.getElementById('valueFileInput');
+            const valueUploadBtn = document.getElementById('valueUploadBtn');
+            const valueSelectedFile = document.getElementById('valueSelectedFile');
+            const valueResultsSection = document.getElementById('valueResultsSection');
+            const valueDisplay = document.getElementById('valueDisplay');
+            const valueResetBtn = document.getElementById('valueResetBtn');
+            
+            // Award Model elements
+            const awardUploadSection = document.getElementById('awardUploadSection');
+            const awardFileInput = document.getElementById('awardFileInput');
+            const awardUploadBtn = document.getElementById('awardUploadBtn');
+            const awardSelectedFile = document.getElementById('awardSelectedFile');
+            const awardResultsSection = document.getElementById('awardResultsSection');
+            const awardDisplay = document.getElementById('awardDisplay');
+            const awardExplanation = document.getElementById('awardExplanation');
+            const awardResetBtn = document.getElementById('awardResetBtn');
+            
+            // Position Model elements
+            const positionUploadSection = document.getElementById('positionUploadSection');
+            const positionFileInput = document.getElementById('positionFileInput');
+            const positionUploadBtn = document.getElementById('positionUploadBtn');
+            const positionSelectedFile = document.getElementById('positionSelectedFile');
+            const positionResultsSection = document.getElementById('positionResultsSection');
+            const positionDisplay = document.getElementById('positionDisplay');
+            const positionExplanation = document.getElementById('positionExplanation');
+            const positionResetBtn = document.getElementById('positionResetBtn');
+            
+            // Common elements
+            const loadingSection = document.getElementById('loadingSection');
+            const loadingText = document.getElementById('loadingText');
+
+            // Model selection handlers
+            valueModel.addEventListener('click', function() {
+                valueModel.classList.add('selected');
+                awardModel.classList.remove('selected', 'award');
+                positionModel.classList.remove('selected', 'position');
+                modelSelector.style.display = 'none';
+                valueUploadSection.classList.add('active');
+            });
+
+            awardModel.addEventListener('click', function() {
+                awardModel.classList.add('selected', 'award');
+                valueModel.classList.remove('selected');
+                positionModel.classList.remove('selected', 'position');
+                modelSelector.style.display = 'none';
+                awardUploadSection.classList.add('active');
+            });
+
+            positionModel.addEventListener('click', function() {
+                positionModel.classList.add('selected', 'position');
+                valueModel.classList.remove('selected');
+                awardModel.classList.remove('selected', 'award');
+                modelSelector.style.display = 'none';
+                positionUploadSection.classList.add('active');
+            });
+
+            // Value Model file handling
+            valueUploadBtn.addEventListener('click', function() {
+                valueFileInput.click();
+            });
+
+            valueFileInput.addEventListener('change', function(e) {
+                if (valueFileInput.files.length > 0) {
+                    valueSelectedFile.textContent = `Selected: ${valueFileInput.files[0].name}`;
+                    processValueFile(valueFileInput.files[0]);
+                }
+            });
+
+            valueResetBtn.addEventListener('click', function() {
+                resetUI();
+            });
+
+            // Award Model file handling
+            awardUploadBtn.addEventListener('click', function() {
+                awardFileInput.click();
+            });
+
+            awardFileInput.addEventListener('change', function(e) {
+                if (awardFileInput.files.length > 0) {
+                    awardSelectedFile.textContent = `Selected: ${awardFileInput.files[0].name}`;
+                    processAwardFile(awardFileInput.files[0]);
+                }
+            });
+
+            awardResetBtn.addEventListener('click', function() {
+                resetUI();
+            });
+
+            // Position Model file handling
+            positionUploadBtn.addEventListener('click', function() {
+                positionFileInput.click();
+            });
+
+            positionFileInput.addEventListener('change', function(e) {
+                if (positionFileInput.files.length > 0) {
+                    positionSelectedFile.textContent = `Selected: ${positionFileInput.files[0].name}`;
+                    processPositionFile(positionFileInput.files[0]);
+                }
+            });
+
+            positionResetBtn.addEventListener('click', function() {
+                resetUI();
+            });
+
+            // Drag and drop for Value Model - only on CSV upload area
+            setupDragDrop(document.getElementById('valueCsvUpload'), valueFileInput, valueSelectedFile, processValueFile);
+            
+            // Drag and drop for Award Model - only on CSV upload area
+            setupDragDrop(document.getElementById('awardCsvUpload'), awardFileInput, awardSelectedFile, processAwardFile);
+
+            // Drag and drop for Position Model - only on CSV upload area
+            setupDragDrop(document.getElementById('positionCsvUpload'), positionFileInput, positionSelectedFile, processPositionFile);
+
+            // Process file for Value Model
+            function processValueFile(file) {
+                // Show loading state
+                valueUploadSection.classList.remove('active');
+                loadingSection.style.display = 'block';
+                loadingText.textContent = 'Analyzing player data for value prediction...';
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const csvData = e.target.result;
+                    
+                    // Parse CSV data
+                    try {
+                        const playerData = parseValueCSV(csvData);
+                        // Send data to Value API endpoint
+                        sendToValueAPI(playerData);
+                    } catch (error) {
+                        console.error('Error parsing CSV:', error);
+                        alert('Error parsing CSV file. Please check the format and try again.');
+                        resetUI();
+                    }
+                };
+                
+                reader.onerror = function() {
+                    console.error('Error reading file');
+                    alert('Error reading file. Please try again.');
+                    resetUI();
+                };
+                
+                reader.readAsText(file);
+            }
+
+            // Process file for Award Model
+            function processAwardFile(file) {
+                // Show loading state
+                awardUploadSection.classList.remove('active');
+                loadingSection.style.display = 'block';
+                loadingText.textContent = 'Analyzing player data for award prediction...';
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const csvData = e.target.result;
+                    
+                    // Parse CSV data
+                    try {
+                        const playerData = parseAwardCSV(csvData);
+                        // Send data to Award API endpoint
+                        sendToAwardAPI(playerData);
+                    } catch (error) {
+                        console.error('Error parsing CSV:', error);
+                        alert('Error parsing CSV file. Please check the format and try again.');
+                        resetUI();
+                    }
+                };
+                
+                reader.onerror = function() {
+                    console.error('Error reading file');
+                    alert('Error reading file. Please try again.');
+                    resetUI();
+                };
+                
+                reader.readAsText(file);
+            }
+
+            // Process file for Position Model
+            function processPositionFile(file) {
+                // Show loading state
+                positionUploadSection.classList.remove('active');
+                loadingSection.style.display = 'block';
+                loadingText.textContent = 'Analyzing player data for position classification...';
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    try {
+                        const csvText = e.target.result;
+                        const playerData = parsePositionCSV(csvText);
+                        sendToPositionAPI(playerData);
+                    } catch (error) {
+                        console.error('Error parsing CSV:', error);
+                        alert('Error parsing CSV file. Please check the format and try again.');
+                        resetUI();
+                    }
+                };
+                
+                reader.onerror = function() {
+                    console.error('Error reading file');
+                    alert('Error reading file. Please try again.');
+                    resetUI();
+                };
+                
+                reader.readAsText(file);
+            }
+            
+            // Parse CSV data for Value Model
+            function parseValueCSV(csvText) {
+                // Split by rows and clean up
+                const rows = csvText.trim().split('\n');
+                
+                // Check if we have a header and data row
+                if (rows.length < 2) {
+                    throw new Error('CSV file must contain a header row and at least one data row');
+                }
+                
+                // Get headers (and clean whitespace)
+                const headers = rows[0].split(',').map(header => header.trim());
+                
+                // Get data values
+                const dataValues = rows[1].split(',').map(value => parseFloat(value.trim()));
+                
+                // Validate that we have the correct number of columns
+                const expectedColumns = [
+                    'highest_value', 'minutes played', 'appearance', 'award', 'assists', 
+                    'games_injured', 'goals', 'days_injured', 'goals_per_game', 'assists_per_minute', 
+                    'injury_ratio', 'awards_per_game', 'value_progression'
+                ];
+                
+                if (headers.length !== expectedColumns.length) {
+                    throw new Error(`Expected ${expectedColumns.length} columns but found ${headers.length}`);
+                }
+                
+                // Create JSON object with the correct field names expected by the API
+                const playerData = {
+                    highest_value: dataValues[headers.indexOf('highest_value')] || 0,
+                    minutes_played: dataValues[headers.indexOf('minutes played')] || 0,
+                    appearance: dataValues[headers.indexOf('appearance')] || 0,
+                    award: dataValues[headers.indexOf('award')] || 0,
+                    assists: dataValues[headers.indexOf('assists')] || 0,
+                    games_injured: dataValues[headers.indexOf('games_injured')] || 0,
+                    goals: dataValues[headers.indexOf('goals')] || 0,
+                    days_injured: dataValues[headers.indexOf('days_injured')] || 0,
+                    goals_per_game: dataValues[headers.indexOf('goals_per_game')] || 0,
+                    assists_per_minute: dataValues[headers.indexOf('assists_per_minute')] || 0,
+                    injury_ratio: dataValues[headers.indexOf('injury_ratio')] || 0,
+                    awards_per_game: dataValues[headers.indexOf('awards_per_game')] || 0,
+                    value_progression: dataValues[headers.indexOf('value_progression')] || 0
+                };
+                
+                return playerData;
+            }
+            
+            // Parse CSV data for Award Model
+            function parseAwardCSV(csvText) {
+                // Split by rows and clean up
+                const rows = csvText.trim().split('\n');
+                
+                // Check if we have a header and data row
+                if (rows.length < 2) {
+                    throw new Error('CSV file must contain a header row and at least one data row');
+                }
+                
+                // Get headers (and clean whitespace)
+                const headers = rows[0].split(',').map(header => header.trim());
+                
+                // Get data values
+                const dataValues = rows[1].split(',').map(value => {
+                    const parsed = parseFloat(value.trim());
+                    return isNaN(parsed) ? value.trim() : parsed;
+                });
+                
+                // Validate that we have the necessary columns
+                const expectedColumns = [
+                    'height', 'age', 'appearance', 'goals', 'assists', 'yellow cards', 'second yellow cards',
+                    'red cards', 'goals conceded', 'clean sheets', 'minutes played', 'days_injured',
+                    'games_injured', 'current_value', 'highest_value', 'position_encoded', 'winger', 'position'
+                ];
+                
+                // Create JSON object with the correct field names expected by the API
+                const playerData = {};
+                
+                // Map CSV columns to API fields
+                expectedColumns.forEach(column => {
+                    const index = headers.indexOf(column);
+                    if (index !== -1) {
+                        playerData[column] = dataValues[index];
+                    } else {
+                        console.warn(`Column '${column}' not found in CSV`);
+                    }
+                });
+                
+                // Add derived fields if they don't exist
+                if (!playerData.hasOwnProperty('goals_per_game') && playerData.hasOwnProperty('goals') && playerData.hasOwnProperty('appearance')) {
+                    playerData['goals_per_game'] = playerData['appearance'] > 0 ? playerData['goals'] / playerData['appearance'] : 0;
+                }
+                
+                if (!playerData.hasOwnProperty('assists_per_game') && playerData.hasOwnProperty('assists') && playerData.hasOwnProperty('appearance')) {
+                    playerData['assists_per_game'] = playerData['appearance'] > 0 ? playerData['assists'] / playerData['appearance'] : 0;
+                }
+                
+                if (!playerData.hasOwnProperty('injury_ratio') && playerData.hasOwnProperty('games_injured') && playerData.hasOwnProperty('appearance')) {
+                    playerData['injury_ratio'] = (playerData['appearance'] + playerData['games_injured']) > 0 ? 
+                        playerData['games_injured'] / (playerData['appearance'] + playerData['games_injured']) : 0;
+                }
+                
+                if (!playerData.hasOwnProperty('conceded_per_min') && playerData.hasOwnProperty('goals conceded') && playerData.hasOwnProperty('minutes played')) {
+                    playerData['conceded_per_min'] = playerData['minutes played'] > 0 ? 
+                        playerData['goals conceded'] / playerData['minutes played'] : 0;
+                }
+                
+                return playerData;
+            }
+
+            // Parse CSV data for Position Model
+            function parsePositionCSV(csvText) {
+                // Split by rows and clean up
+                const rows = csvText.trim().split('\n');
+                const headers = rows[0].split(',').map(header => header.trim());
+                
+                // Get data values  
+                const dataValues = rows[1].split(',').map(value => parseFloat(value.trim()));
+                
+                // Expected columns for position model
+                const expectedColumns = [
+                    'goals', 'assists', 'winger', 'goals conceded', 'clean sheets', 'minutes played',
+                    'appearance', 'yellow cards', 'red cards', 'second yellow cards', 'games_injured', 
+                    'current_value', 'highest_value'
+                ];
+                
+                // Create JSON object with the correct field names expected by the API
+                const playerData = {};
+                
+                // Map CSV columns to API fields
+                expectedColumns.forEach(column => {
+                    const index = headers.indexOf(column);
+                    if (index !== -1) {
+                        playerData[column] = dataValues[index];
+                    } else {
+                        console.warn(`Column '${column}' not found in CSV`);
+                        playerData[column] = 0; // Default value
+                    }
+                });
+                
+                return playerData;
+            }
+            
+            // Send data to Value API
+            function sendToValueAPI(playerData) {
+                fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(playerData)
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    loadingSection.style.display = 'none';
+                    valueResultsSection.style.display = 'block';
+                    
+                    // Get the predicted value
+                    const predictedValue = data.predicted_current_value;
+                    
+                    // Animate the value counter
+                    animateValue(valueDisplay, 0, predictedValue, 1500);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error getting value prediction. Please try again.');
+                    resetUI();
+                });
+            }
+
+            // Send data to Award API
+            function sendToAwardAPI(playerData) {
+                fetch('/predict_award', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(playerData)
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    loadingSection.style.display = 'none';
+                    awardResultsSection.style.display = 'block';
+                    
+                    // Get the predicted award class
+                    const predictedClass = data.predicted_award_class;
+                    
+                    // Display the award class
+                    awardDisplay.textContent = `Class ${predictedClass}`;
+                    
+                    // Set explanation based on class
+                    updateAwardExplanation(predictedClass);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error getting award prediction. Please try again.');
+                    resetUI();
+                });
+            }
+
+            // Send data to Position API
+            function sendToPositionAPI(playerData) {
+                fetch('/predict_position', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(playerData)
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    loadingSection.style.display = 'none';
+                    positionResultsSection.style.display = 'block';
+                    
+                    // Get the predicted position
+                    const predictedPosition = data.predicted_position;
+                    
+                    // Display the result with animation
+                    positionDisplay.textContent = predictedPosition;
+                    updatePositionExplanation(predictedPosition);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    loadingSection.style.display = 'none';
+                    alert('Error getting position prediction. Please try again.');
+                    resetUI();
+                });
+            }
+
+            // Update position explanation based on predicted position
+            function updatePositionExplanation(position) {
+                const explanations = {
+                    "Attack": "This player is classified as an attacking player. They likely have high goal and assist statistics.",
+                    "Defender": "This player is classified as a defender. They likely have good defensive statistics and clean sheets.",
+                    "Midfield": "This player is classified as a midfielder. They likely contribute to both attack and defense.",
+                    "Goalkeeper": "This player is classified as a goalkeeper. They likely have high clean sheet rates and goals conceded data."
+                };
+                
+                positionExplanation.textContent = explanations[position] || 
+                    `This player is classified as: ${position}.`;
+            }
+
+            // Update award explanation based on predicted class
+            function updateAwardExplanation(classValue) {
+                const explanations = {
+                    0: "This player is not likely to win an award based on their statistics.",
+                    1: "This player has a good chance of winning an award based on their performance!"
+                };
+                
+                awardExplanation.textContent = explanations[classValue] || 
+                    `This player falls into award prediction class ${classValue}.`;
+            }
+
+            // Setup drag and drop functionality
+            function setupDragDrop(dropZone, fileInput, selectedFileElement, processFunction) {
+                dropZone.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    dropZone.classList.add('drag-over');
+                });
+
+                dropZone.addEventListener('dragleave', function() {
+                    dropZone.classList.remove('drag-over');
+                });
+
+                dropZone.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    dropZone.classList.remove('drag-over');
+                    
+                    if (e.dataTransfer.files.length > 0) {
+                        fileInput.files = e.dataTransfer.files;
+                        selectedFileElement.textContent = `Selected: ${e.dataTransfer.files[0].name}`;
+                        processFunction(e.dataTransfer.files[0]);
+                    }
+                });
+            }
+
+            // Function to animate value counting
+            function animateValue(element, start, end, duration) {
+                let startTimestamp = null;
+                const step = (timestamp) => {
+                    if (!startTimestamp) startTimestamp = timestamp;
+                    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                    const currentValue = Math.floor(progress * (end - start) + start);
+                    element.textContent = new Intl.NumberFormat('en-US', {
+                        style: 'currency',
+                        currency: 'EUR',
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                    }).format(currentValue);
+                    
+                    if (progress < 1) {
+                        window.requestAnimationFrame(step);
+                    }
+                };
+                window.requestAnimationFrame(step);
+            }
+
+            // Reset UI to initial state
+            function resetUI() {
+                // Hide all sections first
+                valueUploadSection.classList.remove('active');
+                awardUploadSection.classList.remove('active');
+                positionUploadSection.classList.remove('active');
+                loadingSection.style.display = 'none';
+                valueResultsSection.style.display = 'none';
+                awardResultsSection.style.display = 'none';
+                positionResultsSection.style.display = 'none';
+                
+                // Reset file inputs
+                valueFileInput.value = '';
+                awardFileInput.value = '';
+                positionFileInput.value = '';
+                valueSelectedFile.textContent = '';
+                awardSelectedFile.textContent = '';
+                positionSelectedFile.textContent = '';
+                
+                // Reset input method selectors to CSV by default
+                document.getElementById('valueCsvOption').classList.add('active');
+                document.getElementById('valueManualOption').classList.remove('active');
+                document.getElementById('valueCsvUpload').style.display = 'block';
+                document.getElementById('valueManualForm').classList.remove('active');
+                document.getElementById('valueManualForm').style.display = 'none';
+                
+                document.getElementById('awardCsvOption').classList.add('active');
+                document.getElementById('awardManualOption').classList.remove('active');
+                document.getElementById('awardCsvUpload').style.display = 'block';
+                document.getElementById('awardManualForm').classList.remove('active');
+                document.getElementById('awardManualForm').style.display = 'none';
+                
+                document.getElementById('positionCsvOption').classList.add('active');
+                document.getElementById('positionManualOption').classList.remove('active');
+                document.getElementById('positionCsvUpload').style.display = 'block';
+                document.getElementById('positionManualForm').classList.remove('active');
+                document.getElementById('positionManualForm').style.display = 'none';
+                
+                // Show model selector
+                modelSelector.style.display = 'flex';
+                valueModel.classList.remove('selected');
+                awardModel.classList.remove('selected', 'award');
+                positionModel.classList.remove('selected', 'position');
+            }
+
+            // Input method selectors for Value Model
+            document.getElementById('valueCsvOption').addEventListener('click', function() {
+                console.log('CSV option clicked for Value model');
+                document.getElementById('valueCsvOption').classList.add('active');
+                document.getElementById('valueManualOption').classList.remove('active');
+                document.getElementById('valueCsvUpload').style.display = 'block';
+                document.getElementById('valueManualForm').classList.remove('active');
+                document.getElementById('valueManualForm').style.display = 'none';
+            });
+
+            document.getElementById('valueManualOption').addEventListener('click', function() {
+                console.log('Manual option clicked for Value model');
+                document.getElementById('valueManualOption').classList.add('active');
+                document.getElementById('valueCsvOption').classList.remove('active');
+                document.getElementById('valueCsvUpload').style.display = 'none';
+                document.getElementById('valueManualForm').classList.add('active');
+                document.getElementById('valueManualForm').style.display = 'block';
+            });
+
+            // Input method selectors for Award Model
+            document.getElementById('awardCsvOption').addEventListener('click', function() {
+                console.log('CSV option clicked for Award model');
+                document.getElementById('awardCsvOption').classList.add('active');
+                document.getElementById('awardManualOption').classList.remove('active');
+                document.getElementById('awardCsvUpload').style.display = 'block';
+                document.getElementById('awardManualForm').classList.remove('active');
+                document.getElementById('awardManualForm').style.display = 'none';
+            });
+
+            document.getElementById('awardManualOption').addEventListener('click', function() {
+                console.log('Manual option clicked for Award model');
+                document.getElementById('awardManualOption').classList.add('active');
+                document.getElementById('awardCsvOption').classList.remove('active');
+                document.getElementById('awardCsvUpload').style.display = 'none';
+                document.getElementById('awardManualForm').classList.add('active');
+                document.getElementById('awardManualForm').style.display = 'block';
+            });
+
+            // Input method selectors for Position Model
+            document.getElementById('positionCsvOption').addEventListener('click', function() {
+                console.log('CSV option clicked for Position model');
+                document.getElementById('positionCsvOption').classList.add('active');
+                document.getElementById('positionManualOption').classList.remove('active');
+                document.getElementById('positionCsvUpload').style.display = 'block';
+                document.getElementById('positionManualForm').classList.remove('active');
+                document.getElementById('positionManualForm').style.display = 'none';
+            });
+
+            document.getElementById('positionManualOption').addEventListener('click', function() {
+                console.log('Manual option clicked for Position model');
+                document.getElementById('positionManualOption').classList.add('active');
+                document.getElementById('positionCsvOption').classList.remove('active');
+                document.getElementById('positionCsvUpload').style.display = 'none';
+                document.getElementById('positionManualForm').classList.add('active');
+                document.getElementById('positionManualForm').style.display = 'block';
+            });
+
+            // Manual form submit handlers
+            document.getElementById('valueFormSubmit').addEventListener('click', function() {
+                const formData = {
+                    highest_value: parseFloat(document.getElementById('value_highest_value').value) || 0,
+                    minutes_played: parseFloat(document.getElementById('value_minutes_played').value) || 0,
+                    appearance: parseFloat(document.getElementById('value_appearance').value) || 0,
+                    award: parseFloat(document.getElementById('value_award').value) || 0,
+                    assists: parseFloat(document.getElementById('value_assists').value) || 0,
+                    games_injured: parseFloat(document.getElementById('value_games_injured').value) || 0,
+                    goals: parseFloat(document.getElementById('value_goals').value) || 0,
+                    days_injured: parseFloat(document.getElementById('value_days_injured').value) || 0,
+                    goals_per_game: parseFloat(document.getElementById('value_goals_per_game').value) || 0,
+                    assists_per_minute: parseFloat(document.getElementById('value_assists_per_minute').value) || 0,
+                    injury_ratio: parseFloat(document.getElementById('value_injury_ratio').value) || 0,
+                    awards_per_game: parseFloat(document.getElementById('value_awards_per_game').value) || 0,
+                    value_progression: parseFloat(document.getElementById('value_value_progression').value) || 0
+                };
+                
+                valueUploadSection.classList.remove('active');
+                loadingSection.style.display = 'block';
+                loadingText.textContent = 'Analyzing player data for value prediction...';
+                sendToValueAPI(formData);
+            });
+
+            document.getElementById('awardFormSubmit').addEventListener('click', function() {
+                // Get form values
+                const height = parseFloat(document.getElementById('award_height').value) || 0;
+                const age = parseFloat(document.getElementById('award_age').value) || 0;
+                const appearance = parseFloat(document.getElementById('award_appearance').value) || 0;
+                const goals = parseFloat(document.getElementById('award_goals').value) || 0;
+                const assists = parseFloat(document.getElementById('award_assists').value) || 0;
+                const yellow_cards = parseFloat(document.getElementById('award_yellow_cards').value) || 0;
+                const second_yellow_cards = parseFloat(document.getElementById('award_second_yellow_cards').value) || 0;
+                const red_cards = parseFloat(document.getElementById('award_red_cards').value) || 0;
+                const goals_conceded = parseFloat(document.getElementById('award_goals_conceded').value) || 0;
+                const clean_sheets = parseFloat(document.getElementById('award_clean_sheets').value) || 0;
+                const minutes_played = parseFloat(document.getElementById('award_minutes_played').value) || 0;
+                const days_injured = parseFloat(document.getElementById('award_days_injured').value) || 0;
+                const games_injured = parseFloat(document.getElementById('award_games_injured').value) || 0;
+                const current_value = parseFloat(document.getElementById('award_current_value').value) || 0;
+                const highest_value = parseFloat(document.getElementById('award_highest_value').value) || 0;
+                const position_encoded = parseFloat(document.getElementById('award_position_encoded').value) || 0;
+                const winger = parseFloat(document.getElementById('award_winger').value) || 0;
+                const position = parseFloat(document.getElementById('award_position').value) || 0;
+                
+                // Calculate derived fields
+                const goals_per_game = appearance > 0 ? goals / appearance : 0;
+                const assists_per_game = appearance > 0 ? assists / appearance : 0;
+                const injury_ratio = (appearance + games_injured) > 0 ? games_injured / (appearance + games_injured) : 0;
+                const conceded_per_min = minutes_played > 0 ? goals_conceded / minutes_played : 0;
+                
+                const formData = {
+                    height: height,
+                    age: age,
+                    appearance: appearance,
+                    goals: goals,
+                    assists: assists,
+                    'yellow cards': yellow_cards,
+                    'second yellow cards': second_yellow_cards,
+                    'red cards': red_cards,
+                    'goals conceded': goals_conceded,
+                    'clean sheets': clean_sheets,
+                    'minutes played': minutes_played,
+                    days_injured: days_injured,
+                    games_injured: games_injured,
+                    current_value: current_value,
+                    highest_value: highest_value,
+                    position_encoded: position_encoded,
+                    winger: winger,
+                    position: position,
+                    goals_per_game: goals_per_game,
+                    assists_per_game: assists_per_game,
+                    injury_ratio: injury_ratio,
+                    conceded_per_min: conceded_per_min
+                };
+                
+                console.log('Award form data:', formData);
+                
+                awardUploadSection.classList.remove('active');
+                loadingSection.style.display = 'block';
+                loadingText.textContent = 'Analyzing player data for award prediction...';
+                sendToAwardAPI(formData);
+            });
+
+            document.getElementById('positionFormSubmit').addEventListener('click', function() {
+                const formData = {
+                    goals: parseFloat(document.getElementById('position_goals').value) || 0,
+                    assists: parseFloat(document.getElementById('position_assists').value) || 0,
+                    winger: parseFloat(document.getElementById('position_winger').value) || 0,
+                    'goals conceded': parseFloat(document.getElementById('position_goals_conceded').value) || 0,
+                    'clean sheets': parseFloat(document.getElementById('position_clean_sheets').value) || 0,
+                    'minutes played': parseFloat(document.getElementById('position_minutes_played').value) || 0,
+                    appearance: parseFloat(document.getElementById('position_appearance').value) || 0,
+                    'yellow cards': parseFloat(document.getElementById('position_yellow_cards').value) || 0,
+                    'red cards': parseFloat(document.getElementById('position_red_cards').value) || 0,
+                    'second yellow cards': parseFloat(document.getElementById('position_second_yellow_cards').value) || 0,
+                    games_injured: parseFloat(document.getElementById('position_games_injured').value) || 0,
+                    current_value: parseFloat(document.getElementById('position_current_value').value) || 0,
+                    highest_value: parseFloat(document.getElementById('position_highest_value').value) || 0
+                };
+                
+                positionUploadSection.classList.remove('active');
+                loadingSection.style.display = 'block';
+                loadingText.textContent = 'Analyzing player data for position classification...';
+                sendToPositionAPI(formData);
+            });
+        });
+    </script>
+</body>
+</html>

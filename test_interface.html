@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Football Player Predictor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .model-selector {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .model-option {
+            padding: 20px;
+            border: 2px solid #333;
+            cursor: pointer;
+            border-radius: 10px;
+        }
+        .model-option.selected {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .upload-section {
+            display: none;
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+        }
+        .upload-section.active {
+            display: block;
+        }
+        .input-method-selector {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .input-method-option {
+            padding: 10px 20px;
+            border: 2px solid #333;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .input-method-option.active {
+            background-color: #333;
+            color: white;
+        }
+        .manual-form {
+            display: none;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .manual-form.active {
+            display: block;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .form-field {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-field label {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-field input {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+        .form-submit {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .csv-upload {
+            padding: 20px;
+            border: 2px dashed #ccc;
+            text-align: center;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test Interface - Football Player Predictor</h1>
+    
+    <!-- Model Selection -->
+    <div class="model-selector" id="modelSelector">
+        <div class="model-option" id="valueModel">💰 Value Predictor</div>
+        <div class="model-option" id="awardModel">🏆 Award Predictor</div>
+        <div class="model-option" id="positionModel">⚽ Position Classifier</div>
+    </div>
+
+    <!-- Value Model Section -->
+    <div class="upload-section" id="valueUploadSection">
+        <h2>Value Prediction</h2>
+        
+        <!-- Input Method Selector -->
+        <div class="input-method-selector">
+            <div class="input-method-option active" id="valueCsvOption">📊 Upload CSV</div>
+            <div class="input-method-option" id="valueManualOption">✏️ Manual Input</div>
+        </div>
+
+        <!-- CSV Upload -->
+        <div id="valueCsvUpload" class="csv-upload">
+            <p>Upload CSV for Value Prediction</p>
+            <input type="file" accept=".csv">
+        </div>
+
+        <!-- Manual Form -->
+        <div class="manual-form" id="valueManualForm">
+            <h3>Enter Player Data Manually</h3>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label>Highest Value (€)</label>
+                    <input type="number" placeholder="60000000">
+                </div>
+                <div class="form-field">
+                    <label>Minutes Played</label>
+                    <input type="number" placeholder="2850">
+                </div>
+                <div class="form-field">
+                    <label>Appearances</label>
+                    <input type="number" placeholder="32">
+                </div>
+                <!-- Plus de champs ici dans la vraie version -->
+            </div>
+            <button class="form-submit">Test Form Display</button>
+        </div>
+    </div>
+
+    <!-- Award Model Section -->
+    <div class="upload-section" id="awardUploadSection">
+        <h2>Award Prediction</h2>
+        
+        <!-- Input Method Selector -->
+        <div class="input-method-selector">
+            <div class="input-method-option active" id="awardCsvOption">📊 Upload CSV</div>
+            <div class="input-method-option" id="awardManualOption">✏️ Manual Input</div>
+        </div>
+
+        <!-- CSV Upload -->
+        <div id="awardCsvUpload" class="csv-upload">
+            <p>Upload CSV for Award Prediction</p>
+            <input type="file" accept=".csv">
+        </div>
+
+        <!-- Manual Form -->
+        <div class="manual-form" id="awardManualForm">
+            <h3>Enter Player Data Manually</h3>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label>Height (cm)</label>
+                    <input type="number" placeholder="185">
+                </div>
+                <div class="form-field">
+                    <label>Age</label>
+                    <input type="number" placeholder="25">
+                </div>
+                <!-- Plus de champs ici dans la vraie version -->
+            </div>
+            <button class="form-submit">Test Form Display</button>
+        </div>
+    </div>
+
+    <!-- Position Model Section -->
+    <div class="upload-section" id="positionUploadSection">
+        <h2>Position Classification</h2>
+        
+        <!-- Input Method Selector -->
+        <div class="input-method-selector">
+            <div class="input-method-option active" id="positionCsvOption">📊 Upload CSV</div>
+            <div class="input-method-option" id="positionManualOption">✏️ Manual Input</div>
+        </div>
+
+        <!-- CSV Upload -->
+        <div id="positionCsvUpload" class="csv-upload">
+            <p>Upload CSV for Position Classification</p>
+            <input type="file" accept=".csv">
+        </div>
+
+        <!-- Manual Form -->
+        <div class="manual-form" id="positionManualForm">
+            <h3>Enter Player Data Manually</h3>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label>Goals</label>
+                    <input type="number" placeholder="25">
+                </div>
+                <div class="form-field">
+                    <label>Assists</label>
+                    <input type="number" placeholder="8">
+                </div>
+                <!-- Plus de champs ici dans la vraie version -->
+            </div>
+            <button class="form-submit">Test Form Display</button>
+        </div>
+    </div>
+
+    <script>
+        // Model selection
+        document.getElementById('valueModel').addEventListener('click', function() {
+            // Hide all sections
+            document.getElementById('valueUploadSection').classList.remove('active');
+            document.getElementById('awardUploadSection').classList.remove('active');
+            document.getElementById('positionUploadSection').classList.remove('active');
+            
+            // Remove all selected states
+            document.querySelectorAll('.model-option').forEach(el => el.classList.remove('selected'));
+            
+            // Show value section
+            this.classList.add('selected');
+            document.getElementById('modelSelector').style.display = 'none';
+            document.getElementById('valueUploadSection').classList.add('active');
+        });
+
+        document.getElementById('awardModel').addEventListener('click', function() {
+            document.getElementById('valueUploadSection').classList.remove('active');
+            document.getElementById('awardUploadSection').classList.remove('active');
+            document.getElementById('positionUploadSection').classList.remove('active');
+            
+            document.querySelectorAll('.model-option').forEach(el => el.classList.remove('selected'));
+            
+            this.classList.add('selected');
+            document.getElementById('modelSelector').style.display = 'none';
+            document.getElementById('awardUploadSection').classList.add('active');
+        });
+
+        document.getElementById('positionModel').addEventListener('click', function() {
+            document.getElementById('valueUploadSection').classList.remove('active');
+            document.getElementById('awardUploadSection').classList.remove('active');
+            document.getElementById('positionUploadSection').classList.remove('active');
+            
+            document.querySelectorAll('.model-option').forEach(el => el.classList.remove('selected'));
+            
+            this.classList.add('selected');
+            document.getElementById('modelSelector').style.display = 'none';
+            document.getElementById('positionUploadSection').classList.add('active');
+        });
+
+        // Value Model input method switching
+        document.getElementById('valueCsvOption').addEventListener('click', function() {
+            this.classList.add('active');
+            document.getElementById('valueManualOption').classList.remove('active');
+            document.getElementById('valueCsvUpload').style.display = 'block';
+            document.getElementById('valueManualForm').classList.remove('active');
+        });
+
+        document.getElementById('valueManualOption').addEventListener('click', function() {
+            this.classList.add('active');
+            document.getElementById('valueCsvOption').classList.remove('active');
+            document.getElementById('valueCsvUpload').style.display = 'none';
+            document.getElementById('valueManualForm').classList.add('active');
+        });
+
+        // Award Model input method switching
+        document.getElementById('awardCsvOption').addEventListener('click', function() {
+            this.classList.add('active');
+            document.getElementById('awardManualOption').classList.remove('active');
+            document.getElementById('awardCsvUpload').style.display = 'block';
+            document.getElementById('awardManualForm').classList.remove('active');
+        });
+
+        document.getElementById('awardManualOption').addEventListener('click', function() {
+            this.classList.add('active');
+            document.getElementById('awardCsvOption').classList.remove('active');
+            document.getElementById('awardCsvUpload').style.display = 'none';
+            document.getElementById('awardManualForm').classList.add('active');
+        });
+
+        // Position Model input method switching
+        document.getElementById('positionCsvOption').addEventListener('click', function() {
+            this.classList.add('active');
+            document.getElementById('positionManualOption').classList.remove('active');
+            document.getElementById('positionCsvUpload').style.display = 'block';
+            document.getElementById('positionManualForm').classList.remove('active');
+        });
+
+        document.getElementById('positionManualOption').addEventListener('click', function() {
+            this.classList.add('active');
+            document.getElementById('positionCsvOption').classList.remove('active');
+            document.getElementById('positionCsvUpload').style.display = 'none';
+            document.getElementById('positionManualForm').classList.add('active');
+        });
+    </script>
+</body>
+</html>
